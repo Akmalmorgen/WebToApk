@@ -4,8 +4,10 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
+import android.webkit.CookieManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -31,8 +33,8 @@ class MainActivity : AppCompatActivity() {
         btnRetry = findViewById(R.id.btnRetry)
         swipeRefresh = findViewById(R.id.swipeRefresh)
 
-        // НЕ ОЧИЩАЕМ куки, наоборот — разрешаем их сохранять!
-        val cookieManager = android.webkit.CookieManager.getInstance()
+        // --- НАСТРОЙКА КУКИ И БРАУЗЕРА ---
+        val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
         cookieManager.setAcceptThirdPartyCookies(webView, true)
 
@@ -44,12 +46,12 @@ class MainActivity : AppCompatActivity() {
         webSettings.databaseEnabled = true
         webSettings.useWideViewPort = true
         webSettings.loadWithOverviewMode = true
-        webSettings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        webSettings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        
+        // Притворяемся обычным Chrome на Android
+        webSettings.userAgentString = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+        // ----------------------------------
 
-        // Притворяемся обычным Chrome
-        webSettings.userAgentString = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36" = true
-        webView.settings.allowFileAccess = true
-        webView.settings.userAgentString = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
         webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
@@ -70,7 +72,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 swipeRefresh.isRefreshing = false
-                if (!isError) {
+                if (isError) {
                     showWebView()
                 }
             }
@@ -85,7 +87,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         swipeRefresh.setOnRefreshListener {
-            webView.clearCache(true)
             webView.reload()
         }
     }
@@ -98,13 +99,5 @@ class MainActivity : AppCompatActivity() {
     private fun showWebView() {
         layoutError.visibility = View.GONE
         webView.visibility = View.VISIBLE
-    }
-
-    override fun onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
     }
 }

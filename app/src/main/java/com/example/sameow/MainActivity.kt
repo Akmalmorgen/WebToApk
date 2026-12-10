@@ -80,7 +80,7 @@ class MainActivity : AppCompatActivity() {
 
         val url = getString(R.string.website_url)
         val customTabsIntent = androidx.browser.customtabs.CustomTabsIntent.Builder().build()
-customTabsIntent.launchUrl(this, android.net.Uri.parse(url))
+        customTabsIntent.launchUrl(this, android.net.Uri.parse(url))
 
         btnRetry.setOnClickListener {
             showWebView()
